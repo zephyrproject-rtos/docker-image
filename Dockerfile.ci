@@ -109,12 +109,12 @@ ENV PATH="/opt/qemu-rh850/bin:${PATH}"
 # Install Hexagon LLVM toolchain (x86_64 and aarch64)
 RUN <<EOF
 	if [ "${HOSTTYPE}" = "x86_64" ]; then
-		tarball="clang+llvm-22.1.8-cross-hexagon-unknown-linux-musl.tar.zst"
-		url="https://artifacts.codelinaro.org/artifactory/codelinaro-toolchain-for-hexagon/22.1.8________/${tarball}"
+		tarball="clang+llvm-23.1.6-cross-hexagon-unknown-linux-musl.tar.zst"
+		url="https://artifacts.codelinaro.org/artifactory/codelinaro-toolchain-for-hexagon/23.1.6/${tarball}"
 		subdir="x86_64-ubuntu-22.04"
 	elif [ "${HOSTTYPE}" = "aarch64" ]; then
-		tarball="clang+llvm-22.1.8-cross-hexagon-unknown-linux-musl_aarch64-linux-gnu.tar.zst"
-		url="https://artifacts.codelinaro.org/artifactory/codelinaro-toolchain-for-hexagon/22.1.8________/${tarball}"
+		tarball="clang+llvm-23.1.6-cross-hexagon-unknown-linux-musl_aarch64-linux-gnu.tar.zst"
+		url="https://artifacts.codelinaro.org/artifactory/codelinaro-toolchain-for-hexagon/23.1.6/${tarball}"
 		subdir="aarch64-linux-gnu"
 	fi
 	if [ -n "${tarball}" ]; then
