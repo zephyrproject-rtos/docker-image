@@ -120,7 +120,7 @@ RUN <<EOF
 	if [ -n "${tarball}" ]; then
 		apt-get update
 		apt-get install -y --no-install-recommends zstd \
-			libslirp0 libiscsi7 libaio1t64 liburing2 libjack0
+			libslirp0 libiscsi7 libaio1t64 liburing2 libjack0 llvm-libunwind1
 		wget ${WGET_ARGS} "${url}"
 		mkdir -p /opt/toolchains/hexagon
 		tar --use-compress-program=unzstd --strip-components=1 -xf "${tarball}" -C /opt/toolchains/hexagon
@@ -128,6 +128,8 @@ RUN <<EOF
 		ln -s /opt/toolchains/hexagon/${subdir} /opt/toolchains/hexagon/host
 		multiarch="$(dpkg-architecture -qDEB_HOST_MULTIARCH)"
 		ln -s "/usr/lib/${multiarch}/libaio.so.1t64" "/usr/lib/${multiarch}/libaio.so.1"
+		# QEMU is linked against libfuse3.so.3, but only needs it for FUSE block exports
+		ln -s "/usr/lib/${multiarch}/libfuse3.so.4" "/usr/lib/${multiarch}/libfuse3.so.3"
 		/opt/toolchains/hexagon/host/bin/clang --version
 		if [ "${HOSTTYPE}" = "x86_64" ]; then
 			/opt/toolchains/hexagon/host/bin/qemu-system-hexagon --version
