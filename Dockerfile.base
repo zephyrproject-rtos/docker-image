@@ -2,7 +2,7 @@
 #
 # This image contains all tools required for CI operation, except the Zephyr SDK.
 
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 
 ARG USERNAME=user
 ARG UID=1000
@@ -163,7 +163,6 @@ RUN <<EOF
 		apt-get install --no-install-recommends -y \
 			libasound2-dev:i386 \
 			libc6-dbg:i386 \
-			libfuse-dev:i386 \
 			libfuse3-dev:i386 \
 			libnl-3-dev:i386 \
 			libnl-genl-3-dev:i386 \
@@ -392,6 +391,16 @@ RUN <<EOF
 	done
 
 	ln -s /opt/fvps/*_pkg/models/*/FVP_* /usr/local/bin
+
+	# The x86 builds of these models load a library that requests an executable
+	# stack, which glibc 2.41 and later refuse by default. Replace their links
+	# with launchers that allow it.
+	for fvp in /opt/fvps/{Corstone-300,Corstone-310,Corstone-315,*_pkg}/models/*/FVP_*; do
+		launcher="/usr/local/bin/$(basename "${fvp}")"
+		rm "${launcher}"
+		printf '#!/bin/sh\nGLIBC_TUNABLES=glibc.rtld.execstack=2 exec "%s" "$@"\n' "${fvp}" > "${launcher}"
+		chmod +x "${launcher}"
+	done
 EOF
 
 ENV ARMFVP_BIN_PATH=/usr/local/bin
